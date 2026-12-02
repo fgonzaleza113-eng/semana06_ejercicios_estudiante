@@ -15,5 +15,28 @@ CÓMO ENCONTRAR EL CSV (está en la misma carpeta que este archivo)
 Compruebe: python verificar.py g4
 """
 
-# Escriba TODO su código debajo de esta línea
+import pandas as pd
+from pathlib import Path
+
+RUTA = Path(__file__).parent / "nacimientos_defunciones.csv"
+
+datos = pd.read_csv(RUTA)
+
+noventas = datos[(datos["Año"] >= 1990) & (datos["Año"] <= 1999)]
+
+extremos = datos[
+    (datos["Nacimientos"] > 80000) |
+    (datos["Defunciones"] > 25000)
+]
+
+setentas = datos[datos["Año"].between(1970, 1979)]
+
+print("Años 1990 a 1999:")
+print(noventas)
+
+print("\nValores extremos:")
+print(extremos)
+
+print("\nAños 1970 a 1979:")
+print(setentas)
 
