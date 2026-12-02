@@ -16,5 +16,25 @@ CÓMO ENCONTRAR EL CSV (está en la misma carpeta que este archivo)
 Compruebe: python verificar.py r2
 """
 
-# Escriba TODO su código debajo de esta línea
+import pandas as pd
+from pathlib import Path
+
+RUTA = Path(__file__).parent / "nacimientos_defunciones.csv"
+
+datos = pd.read_csv(RUTA)
+
+tabla_defunciones = datos[["Año", "Defunciones"]]
+
+total_defunciones = datos["Defunciones"].sum()
+promedio_defunciones = datos["Defunciones"].mean()
+max_defunciones = datos["Defunciones"].max()
+min_defunciones = datos["Defunciones"].min()
+
+print("Tabla de defunciones:")
+print(tabla_defunciones)
+
+print("Total de defunciones:", total_defunciones)
+print(f"Promedio de defunciones: {promedio_defunciones:.2f}")
+print("Máximo de defunciones:", max_defunciones)
+print("Mínimo de defunciones:", min_defunciones)
 
