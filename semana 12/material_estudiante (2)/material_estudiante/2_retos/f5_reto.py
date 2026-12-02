@@ -17,5 +17,38 @@ CÓMO ENCONTRAR EL CSV (está en la misma carpeta que este archivo)
 Compruebe: python verificar.py r5
 """
 
-# Escriba TODO su código debajo de esta línea
+import pandas as pd
+from pathlib import Path
+
+RUTA = Path(__file__).parent / "nacimientos_defunciones.csv"
+
+datos = pd.read_csv(RUTA)
+
+datos["Razon"] = datos["Nacimientos"] / datos["Defunciones"]
+
+pocos = datos.loc[
+    datos["Razon"] < 2,
+    ["Año", "Razon"]
+]
+
+top5 = datos.nlargest(
+    5,
+    "Nacimientos"
+)[["Año", "Nacimientos"]]
+
+datos["Saldo"] = datos["Nacimientos"] - datos["Defunciones"]
+
+anio_menor_saldo = datos.loc[
+    datos["Saldo"].idxmin(),
+    "Año"
+]
+
+print("Años con Razón menor que 2:")
+print(pocos)
+print("Cantidad de filas:", len(pocos))
+
+print("\n5 años con más nacimientos:")
+print(top5)
+
+print("\nAño con el menor saldo:", anio_menor_saldo)
 
