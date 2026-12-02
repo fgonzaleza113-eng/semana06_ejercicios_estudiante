@@ -16,5 +16,30 @@ CÓMO ENCONTRAR EL CSV (está en la misma carpeta que este archivo)
 Compruebe: python verificar.py r3
 """
 
-# Escriba TODO su código debajo de esta línea
+import pandas as pd
+from pathlib import Path
+
+RUTA = Path(__file__).parent / "nacimientos_defunciones.csv"
+
+datos = pd.read_csv(RUTA)
+
+MI_ANIO = 1989
+
+desde_mi_anio = datos[datos["Año"] >= MI_ANIO]
+
+muchas_defunciones = datos[datos["Defunciones"] > 25000]
+
+registro_2020 = datos[datos["Año"] == 2020]
+
+print("Registros desde mi año:")
+print(desde_mi_anio)
+print("Cantidad de filas:", len(desde_mi_anio))
+
+print("\nRegistros con más de 25000 defunciones:")
+print(muchas_defunciones)
+print("Cantidad de filas:", len(muchas_defunciones))
+
+print("\nRegistro del año 2020:")
+print(registro_2020)
+print("Cantidad de filas:", len(registro_2020))
 
