@@ -17,5 +17,15 @@ Ejecute:  python 1_guiados/f1_guiado.py
 Compruebe: python verificar.py g1
 """
 
-# Escriba TODO su código debajo de esta línea
+import pandas as pd
+from pathlib import Path
+
+RUTA = Path(__file__).parent / "nacimientos_defunciones.csv"
+
+datos = pd.read_csv(RUTA)
+
+print(datos.head())
+print(datos.tail(3))
+print(datos.shape)
+print(datos.columns)
 
