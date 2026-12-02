@@ -14,5 +14,22 @@ CÓMO ENCONTRAR EL CSV (está en la misma carpeta que este archivo)
 Compruebe: python verificar.py g5
 """
 
-# Escriba TODO su código debajo de esta línea
+import pandas as pd
+from pathlib import Path
+
+RUTA = Path(__file__).parent / "nacimientos_defunciones.csv"
+
+datos = pd.read_csv(RUTA)
+
+datos["Saldo"] = datos["Nacimientos"] - datos["Defunciones"]
+
+saldo_bajo = datos.loc[datos["Saldo"] < 30000, ["Año", "Saldo"]]
+
+ordenadas = datos.sort_values("Saldo")
+
+print("Saldos menores de 30000:")
+print(saldo_bajo)
+
+print("\nPrimeras 5 filas ordenadas por Saldo:")
+print(ordenadas.head())
 
