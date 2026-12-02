@@ -15,5 +15,19 @@ CÓMO ENCONTRAR EL CSV (está en la misma carpeta que este archivo)
 Compruebe: python verificar.py g2
 """
 
-# Escriba TODO su código debajo de esta línea
+import pandas as pd
+from pathlib import Path
+
+RUTA = Path(__file__).parent / "nacimientos_defunciones.csv"
+
+datos = pd.read_csv(RUTA)
+
+nacimientos = datos["Nacimientos"]
+tabla = datos[["Año", "Nacimientos"]]
+promedio_nacimientos = nacimientos.mean()
+max_nacimientos = nacimientos.max()
+
+print(tabla.head())
+print(f"Promedio: {promedio_nacimientos:.2f}")
+print(f"Máximo: {max_nacimientos}")
 
