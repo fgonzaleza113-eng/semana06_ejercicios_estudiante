@@ -43,43 +43,88 @@ Compruebe: python verificar.py analisis
 """
 
 
-from pathlib import Path
-import pandas as pd
 
-# Ubicación del archivo CSV
-RUTA = Path(__file__).parent / "nacimientos_defunciones.csv"
+from datos import preparar_datos
 
 
-def cargar_datos(ruta):
-    try:
-        datos = pd.read_csv(ruta)
-        return datos
-    except FileNotFoundError:
-        print("No se encontró el archivo CSV")
-        return None
+# 1. Filtrar un periodo
+def filtrar_periodo(datos, inicio, fin):
+    return datos[
+        datos["Año"].between(inicio, fin)
+    ].copy()
 
 
-def agregar_saldo(datos):
-    nueva = datos.copy()
-    nueva["Saldo"] = (
-        nueva["Nacimientos"] - nueva["Defunciones"]
+# 2. Años con saldo menor al límite
+def anios_saldo_menor(datos, limite):
+    return datos.loc[
+        datos["Saldo"] < limite,
+        ["Año", "Saldo"]
+    ].copy()
+
+
+# 3. Resumen general
+def resumen(datos):
+    return {
+        "anios": len(df)
+        "total_nacimientos": int(
+            datos["Nacimientos"].sum()
+        ),
+        "total_defunciones": int(
+            datos["Defunciones"].sum()
+        ),
+        "promedio_nacimientos": float(
+            datos["Nacimientos"].mean()
+        )
+    }
+
+
+# 4. Año con el valor más alto
+def anio_mayor(datos, columna):
+    fila = datos.loc[
+        datos[columna].idxmax()
+    ]
+
+    return (
+        int(fila["Año"]),
+        int(fila[columna])
     )
-    return nueva
 
 
-def preparar_datos():
-    datos = cargar_datos(RUTA)
+# 5. Mi pregunta propia
+def mi_pregunta(datos):
+    """¿En cuántos años los nacimientos superaron las defunciones?"""
 
-    if datos is None:
-        return None
+    return int(
+        (datos["Nacimientos"] >
+         datos["Defunciones"]).sum()
+    )
 
-    return agregar_saldo(datos)
 
-
+# 6. Pruebas de las funciones
 if __name__ == "__main__":
+
     datos = preparar_datos()
 
     if datos is not None:
-        print(datos.head())
+
+        print("\n1. FILTRAR PERIODO 1983 A 1991")
+        print(filtrar_periodo(datos, 1983, 1991))
+
+        print("\n2. AÑOS CON SALDO MENOR A 30000")
+        print(anios_saldo_menor(datos, 30000))
+
+        print("\n3. RESUMEN GENERAL")
+        print(resumen(datos))
+
+        print("\n4. AÑO RÉCORD DE NACIMIENTOS")
+        print(anio_mayor(datos, "Nacimientos"))
+
+        print("\nAÑO RÉCORD DE DEFUNCIONES")
+        print(anio_mayor(datos, "Defunciones"))
+
+        print("\n5. MI PREGUNTA")
+        print(mi_pregunta.__doc__)
+        print("Respuesta:", mi_pregunta(datos))
+
 
 
