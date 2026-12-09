@@ -43,69 +43,43 @@ Compruebe: python verificar.py analisis
 """
 
 
-from datos import preparar_datos
+from pathlib import Path
+import pandas as pd
+
+# Ubicación del archivo CSV
+RUTA = Path(__file__).parent / "nacimientos_defunciones.csv"
 
 
-# 1. Filtrar un periodo
-def filtrar_periodo(datos, inicio, fin):
-    return datos[datos["Año"].between(inicio, fin)].copy()
+def cargar_datos(ruta):
+    try:
+        datos = pd.read_csv(ruta)
+        return datos
+    except FileNotFoundError:
+        print("No se encontró el archivo CSV")
+        return None
 
 
-# 2. Años con saldo menor al límite
-def anios_saldo_menor(datos, limite):
-    return datos.loc[
-        datos["Saldo"] < limite,
-        ["Año", "Saldo"]
-    ].copy()
-
-
-# 3. Resumen general
-def resumen(datos):
-    return {
-        "anios": int(len(datos)),
-        "total_nacimientos": int(datos["Nacimientos"].sum()),
-        "total_defunciones": int(datos["Defunciones"].sum()),
-        "promedio_nacimientos": float(datos["Nacimientos"].mean())
-    }
-
-
-# 4. Año con el valor más alto
-def anio_mayor(datos, columna):
-    fila = datos.loc[datos[columna].idxmax()]
-    return (int(fila["Año"]), int(fila[columna]))
-
-
-# 5. Mi pregunta propia
-def mi_pregunta(datos):
-    """¿En cuántos años los nacimientos superaron las defunciones?"""
-    return int(
-        (datos["Nacimientos"] > datos["Defunciones"]).sum()
+def agregar_saldo(datos):
+    nueva = datos.copy()
+    nueva["Saldo"] = (
+        nueva["Nacimientos"] - nueva["Defunciones"]
     )
+    return nueva
 
 
-# 6. Pruebas de las funciones
+def preparar_datos():
+    datos = cargar_datos(RUTA)
+
+    if datos is None:
+        return None
+
+    return agregar_saldo(datos)
+
+
 if __name__ == "__main__":
-
     datos = preparar_datos()
 
     if datos is not None:
+        print(datos.head())
 
-        print("1. Filtrar periodo 1983 a 1991")
-        print(filtrar_periodo(datos, 1983, 1991))
-
-        print("\n2. Años con saldo menor a 30000")
-        print(anios_saldo_menor(datos, 30000))
-
-        print("\n3. Resumen general")
-        print(resumen(datos))
-
-        print("\n4. Año récord de nacimientos")
-        print(anio_mayor(datos, "Nacimientos"))
-
-        print("\nAño récord de defunciones")
-        print(anio_mayor(datos, "Defunciones"))
-
-        print("\n5. Mi pregunta:")
-        print(mi_pregunta.__doc__)
-        print("Respuesta:", mi_pregunta(datos))
 
