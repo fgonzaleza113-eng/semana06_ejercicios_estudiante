@@ -33,3 +33,54 @@ Revise:    python comprobar.py
 """
 
 # Escriba TODO su código debajo de esta línea
+"""Funciones para cargar y preparar los datos de generación eléctrica."""
+
+import pandas as pd
+from pathlib import Path
+
+# Ubicación del archivo CSV en la misma carpeta que este archivo.
+RUTA = Path(__file__).resolve().parent / "generacion_electrica_cr.csv"
+
+
+def cargar_datos(ruta):
+    """Lee el archivo CSV y devuelve sus datos; si no existe, devuelve None."""
+    ruta = Path(ruta)
+
+    if not ruta.exists():
+        print(f"No se encontró el archivo de datos: {ruta}")
+        return None
+
+    try:
+        datos = pd.read_csv(ruta)
+        return datos
+    except (OSError, pd.errors.EmptyDataError, pd.errors.ParserError) as error:
+        print(f"No fue posible leer el archivo CSV: {error}")
+        return None
+
+
+def agregar_total(datos):
+    """Devuelve una copia de la tabla con la energía total de los tres periodos."""
+    datos_nuevos = datos.copy()
+    datos_nuevos["Energia_Total"] = (
+        datos_nuevos["Energia_Punta"]
+        + datos_nuevos["Energia_Valle"]
+        + datos_nuevos["Energia_Noche"]
+    )
+    return datos_nuevos
+
+
+def preparar_datos():
+    """Carga el CSV indicado por RUTA y agrega la columna Energia_Total."""
+    datos = cargar_datos(RUTA)
+
+    if datos is None:
+        return None
+
+    return agregar_total(datos)
+
+
+if __name__ == "__main__":
+    tabla = preparar_datos()
+
+    if tabla is not None:
+        print(tabla.head())

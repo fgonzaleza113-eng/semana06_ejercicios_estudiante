@@ -43,3 +43,67 @@ Revise:    python comprobar.py
 """
 
 # Escriba TODO su código debajo de esta línea
+"""PRUEBA · REQUISITOS 5, 6 y 7 — analisis.py: responder preguntas
+Cada función recibe la tabla ya preparada y devuelve su respuesta.
+"""
+
+import pandas as pd
+
+
+def filtrar_periodo(datos, inicio, fin):
+    resultado = datos.loc[(datos["Año"] >= inicio) & (datos["Año"] < fin)]
+    return resultado.copy()
+
+
+def resumen(datos):
+    if datos.empty:
+        return {
+            "registros": 0,
+            "plantas": 0,
+            "total_gwh": 0.0,
+            "porcentaje_hidrica": 0.0
+        }
+
+    total_kwh = datos["Energia_Total"].sum()
+    energia_hidrica = datos.loc[datos["Fuente"] == "Hídrica", "Energia_Total"].sum()
+
+    if total_kwh == 0:
+        porcentaje_hidrica = 0.0
+    else:
+        porcentaje_hidrica = round((energia_hidrica / total_kwh) * 100, 1)
+
+    return {
+        "registros": len(datos),
+        "plantas": datos["Planta"].nunique(),
+        "total_gwh": round(float(total_kwh) / 1000000, 1),
+        "porcentaje_hidrica": porcentaje_hidrica
+    }
+
+
+def planta_record(datos, anio):
+    datos_anio = datos.loc[datos["Año"] == anio]
+
+    if datos_anio.empty:
+        return None
+
+    energia_por_planta = datos_anio.groupby("Planta")["Energia_Total"].sum()
+    planta_ganadora = energia_por_planta.idxmax()
+    energia_ganadora = int(energia_por_planta.max())
+
+    return (planta_ganadora, energia_ganadora)
+
+
+if __name__ == "__main__":
+    from datos import preparar_datos
+
+    datos = preparar_datos()
+
+    if datos is not None:
+        print("Filtrar periodo 2019 a 2025:")
+        print(filtrar_periodo(datos, 2019, 2025))
+
+        print("Resumen:")
+        print(resumen(datos))
+
+        print("Planta con mayor producción en 2024:")
+        print(planta_record(datos, 2024))

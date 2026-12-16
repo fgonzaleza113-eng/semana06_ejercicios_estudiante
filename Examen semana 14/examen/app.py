@@ -36,3 +36,67 @@ Revise:    python comprobar.py
 """
 
 # Escriba TODO su código debajo de esta línea
+"""Programa principal de la prueba de programacion."""
+
+from datos import preparar_datos
+from fundamentos import pedir_anio, a_gwh
+from analisis import resumen, planta_record
+from graficos import graficar_por_anio, graficar_por_fuente
+
+
+def mostrar_menu():
+    print("\n===== MENU PRINCIPAL =====")
+    print("1. Resumen general")
+    print("2. Planta record de un año")
+    print("3. Graficos")
+    print("0. Salir")
+
+
+def main():
+    datos = preparar_datos()
+
+    if datos is None:
+        print("No fue posible cargar los datos. Revise el archivo CSV.")
+        return
+
+    while True:
+        mostrar_menu()
+        opcion = input("Seleccione una opcion: ").strip()
+
+        if opcion == "1":
+            resultado = resumen(datos)
+            print("\nResumen general:")
+            print("Registros:", resultado["registros"])
+            print("Plantas:", resultado["plantas"])
+            print("Total GWh:", resultado["total_gwh"])
+            print("Porcentaje hidrica:", resultado["porcentaje_hidrica"], "%")
+
+        elif opcion == "2":
+            anio_minimo = int(datos["Año"].min())
+            anio_maximo = int(datos["Año"].max())
+            anio = pedir_anio(anio_minimo, anio_maximo)
+            resultado = planta_record(datos, anio)
+
+            if resultado is None:
+                print("No hay datos para ese año.")
+            else:
+                nombre_planta, energia_kwh = resultado
+                energia_gwh = a_gwh(energia_kwh)
+                print("Planta record:", nombre_planta)
+                print("Energia del año:", f"{energia_gwh:.1f}", "GWh")
+
+        elif opcion == "3":
+            graficar_por_anio(datos, "grafico_anios.png")
+            graficar_por_fuente(datos, "grafico_fuentes.png")
+            print("Se guardaron grafico_anios.png y grafico_fuentes.png.")
+
+        elif opcion == "0":
+            print("Gracias por utilizar el programa. Hasta pronto.")
+            break
+
+        else:
+            print("La opcion no es valida. Intente nuevamente.")
+
+
+if __name__ == "__main__":
+    main()
